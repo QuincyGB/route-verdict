@@ -1,0 +1,49 @@
+# azure-pipelines.yml — RouteVerdict CI/CD
+# Installs dependencies, checks the code, runs the full pytest suite and
+# builds the Docker image on every push to the dawn/task-1-staging branch.
+# Only a fully green run goes on to deploy to the Render staging service,
+# via the deploy step at the end. This branch is used on purpose: main is
+# watched by Railway and deploys production, so demo pushes to main would
+# ship unverified code live. Nothing in this pipeline touches production.
+# No secret values live in this file. The Render deploy hook URL is stored
+# as a secret variable in the pipeline's variable group, and the app's own
+# secrets live in Render's environment settings.
+
+trigger:
+  branches:
+    include:
+      - dawn/task-1-staging
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  pythonVersion: '3.12'
+  imageName: 'route-verdict'
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '$(pythonVersion)'
+    displayName: 'Use Python $(pythonVersion)'
+
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+    displayName: 'Install dependencies'
+
+  - script: |
+      python -m compileall -q app
+    displayName: 'Syntax-check the app package'
+
+  - script: |
+      python -m pytest -q
+    displayName: 'Run the test suite'
+
+  - script: |
+      docker build -t $(imageName):$(Build.BuildId) .
+    displayName: 'Build the Docker image'
+
+  - script: |
+      curl -fsS -X POST "$(RENDER_DEPLOY_HOOK_URL)"
+    displayName: 'Deploy to Render staging (green runs only)'
