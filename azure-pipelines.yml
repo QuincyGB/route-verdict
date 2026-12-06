@@ -47,3 +47,4 @@ steps:
   - script: |
       curl -fsS -X POST "$(RENDER_DEPLOY_HOOK_URL)"
     displayName: 'Deploy to Render staging (green runs only)'
+    condition: succeeded()
