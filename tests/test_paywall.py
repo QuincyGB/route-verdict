@@ -41,7 +41,7 @@ def test_unpaid_check_is_paywalled_with_correct_accepts(client):
     assert a["asset"] == USDC
     assert a["amount"] == "30000"  # $0.03 in USDC smallest units
     assert a["payTo"] == main.settings.pay_to
-    assert a["payTo"] == "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
+    assert a["payTo"] == "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
 
 
 def test_402_carries_full_bazaar_extension(client):
@@ -71,5 +71,5 @@ def test_free_routes_stay_open(client):
     body = quote.json()
     assert body["price"] == "$0.03"
     assert body["endpoint"] == "/v1/check"
-    assert body["payTo"] == "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
+    assert body["payTo"] == "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
     assert client.get("/").status_code == 200
