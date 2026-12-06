@@ -49,7 +49,7 @@ from . import loop_offer as loop_offer_svc
 from . import delivery_ledger as delivery_ledger_svc
 from . import response_upgrades as response_upgrades_svc
 from .config import load_settings
-from .discovery import OWNERSHIP_PROOFS, agent_card, bazaar_extension, llms_txt, skill_md, x402_manifest
+from .discovery import OWNERSHIP_PROOFS, agent_card, bazaar_extension, fleet_pass_extension, llms_txt, skill_md, x402_manifest
 from . import a2a as a2a_svc
 from . import samples as samples_svc
 from .openapi_examples import add_payment_info, add_worked_examples
@@ -112,7 +112,13 @@ routes = {
         mime_type="application/json",
         service_name=settings.service_name,  # ≤32 chars, forwarded to Bazaar
         tags=["x402", "trust", "liveness", "monitoring", "verification", "agents"],
-        extensions={"bazaar": bazaar_extension()},
+        extensions={
+            "bazaar": bazaar_extension(),
+            "fleet-pass": fleet_pass_extension(
+                int(round(float(settings.price_usdc.lstrip("$")) * 1_000_000)),
+                settings.price_usdc,
+            ),
+        },
     ),
 }
 
