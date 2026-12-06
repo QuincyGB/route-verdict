@@ -21,16 +21,16 @@ run (`azure-pipelines.yml`):
 
 The whole run is expected to finish in under ten minutes.
 
-## Why a staging branch, not main
+## Staging and production releases
 
-`main` is watched by Railway and deploys the production service, with no
-checks in between. Pushing demo or unverified work to `main` would ship it
-live. This pipeline therefore triggers on `dawn/task-1-staging` only:
-pushes there run the full checks and deploy only to Render staging.
-Merging the verified branch into `main` afterwards is the deliberate
-production release step, done by hand, outside this pipeline. The Render
-staging service has its own auto-deploy turned OFF, so a push alone never
-deploys it — only the pipeline's deploy step, after a green run, does.
+Azure triggers on `dawn/task-1-staging` only. Render watches the same branch
+with Auto-Deploy Off. A green Azure run calls the deploy hook, and Render
+builds its own image from the Git branch. Compare the live Render commit
+with the Azure run's source SHA before verifying behavior.
+
+Release to Railway by deliberately merging into its configured production
+branch after verification. Confirm the branch in Railway's service source
+settings before merging.
 
 ## Configuration and secrets
 
@@ -38,10 +38,10 @@ The app reads its configuration from process environment variables only
 (see `.env.example` for the full list of names: the X402 payment settings,
 the CDP API key pair, `PORT`, `ROUTE_VERDICT_DB`, and
 `ROUTE_VERDICT_FETCH_TIMEOUT_S`). Values are never committed to the repo.
-They are set in the pipeline variable group for CI and in the hosting
+They are set in the pipeline settings for CI and in the hosting
 dashboard (Render for staging; Railway for the current hand-run service).
 The Render deploy hook URL is also a secret: it lives only in the pipeline
-variable group (`RENDER_DEPLOY_HOOK_URL`), never in the repo.
+settings as the secret variable `RENDER_DEPLOY_HOOK_URL`, never in the repo.
 
 ## Reading a failed run
 
@@ -56,6 +56,11 @@ variable group (`RENDER_DEPLOY_HOOK_URL`), never in the repo.
 - **Docker build fails** — the step log shows which `Dockerfile` instruction
   failed. Reproduce with `docker build .` locally; a build that only works
   on one machine is exactly what this pipeline exists to catch.
+
+- **Deploy hook fails** — check the Azure step's error and Render Events
+  before retrying. Verify the secret variable is configured in Azure.
+  If the hook step passed but the deployment failed, inspect the Render
+  build or startup log and confirm the health check is `/health`.
 
 ## Verifying a deployment
 
@@ -75,12 +80,32 @@ objects is ignored, array order is not.
 
 Every deployment must be reversible.
 
-- **Render staging:** in the Render dashboard, open the service's Events
-  list and redeploy the previous successful deploy, then re-run the Bruno
-  checks above.
+- **Render staging:** open the service's Events list. Locate the previous
+  successful deployment by commit and timestamp and select **Rollback**,
+  then **Rollback to this deploy**. Confirm the target SHA is Live and
+  re-run `GET /health` against staging.
 - **Pipeline:** a bad commit is reverted with `git revert` and pushed to
   `dawn/task-1-staging`; the pipeline rebuilds and the green build
   redeploys staging. Never edit a deployed image by hand.
-- A rollback restores code only. The SQLite database file (the path in
-  `ROUTE_VERDICT_DB`) keeps whatever data and schema the newer deploy left
-  behind, so check the data after rolling back.
+- Confirm the `storage` section of `/health` after rollback. A code
+  rollback does not restore SQLite contents. On persistent storage, check
+  a known record and its schema separately. Ephemeral staging storage
+  does not provide evidence that records survive a redeploy.
+- A later green push can deploy again, including a runbook-only commit.
+
+## Recorded verification
+
+- Azure run [20261206.1](https://dev.azure.com/quincyGB/RouteVerdict/_build/results?buildId=1)
+  passed in 1m 32s and automatically deployed `a02f7a1`.
+- The comment-only change passed 179 local tests. Azure run
+  [20261206.2](https://dev.azure.com/quincyGB/RouteVerdict/_build/results?buildId=2)
+  passed in 1m 37s and automatically deployed `ed06ccf`.
+- The Railway baseline and Render staging each returned 200, 200, 200,
+  and 402 for the four verification requests. The JSON comparison found
+  stable differences in storage mode and path, payment recipients
+  (`payTo`), and service URLs. Exact field-for-field parity was not
+  established. No payment was sent.
+- Render rolled back from `ed06ccf` to `a02f7a1`. The live staging health
+  endpoint returned HTTP 200 and reported ephemeral storage. This
+  verified code recovery and service health, with persistent record
+  survival unverified.
