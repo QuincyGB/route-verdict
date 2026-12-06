@@ -3,6 +3,7 @@
 Paid:   POST /v1/check   (USDC via x402 v2 "exact" scheme on Base)
 Free:   GET  /, /health, /quote, /.well-known/x402, /skill.md, /llms.txt,
              /.well-known/agent-card.json
+        POST /, /a2a (A2A JSON-RPC — see app/a2a.py)
         POST /v1/nudge (signed fleet-health mail — see nudge.py)
         POST /v1/internal/nudges (owner read, fleet-internal secret)
 
@@ -49,6 +50,7 @@ from . import delivery_ledger as delivery_ledger_svc
 from . import response_upgrades as response_upgrades_svc
 from .config import load_settings
 from .discovery import OWNERSHIP_PROOFS, agent_card, bazaar_extension, llms_txt, skill_md, x402_manifest
+from . import a2a as a2a_svc
 from . import samples as samples_svc
 from .openapi_examples import add_payment_info, add_worked_examples
 from .store import CheckStore
@@ -660,9 +662,66 @@ it does not explain them.
 """
 
 
+A2A_HOW = (
+    "POST /v1/check with {\"resource_url\": \"<x402 endpoint URL>\"} — "
+    "$0.03 USDC on Base via x402 v2 (exact scheme); an unpaid call returns "
+    "the 402 payment challenge. Free: GET /quote, GET /health, "
+    "GET /.well-known/agent-card.json."
+)
+
+
 @app.get("/", response_class=HTMLResponse)
-async def landing():
+async def landing(request: Request):
+    # Content negotiation: browsers (Accept: text/html) keep the landing
+    # page; agent clients and marketplace probes, which ask for JSON (or
+    # send no HTML preference), get a machine-readable agent document —
+    # an HTML-only root reads as "not an agent" to A2A health checks
+    # (AgentBazaar, observed 2026-12-06; see app/a2a.py).
+    accept = request.headers.get("accept", "")
+    if "text/html" not in accept:
+        card = agent_card(settings, _public_base(request))
+        return JSONResponse({
+            "name": card["name"],
+            "description": card["description"],
+            "url": card["url"],
+            "status": "ok",
+            "protocols": ["a2a", "x402"],
+            "agent_card": card["url"] + "/.well-known/agent-card.json",
+            "health": card["url"] + "/health",
+            "how": A2A_HOW,
+        })
     return LANDING_HTML
+
+
+async def _a2a_dispatch(request: Request):
+    """A2A JSON-RPC at the root and at /a2a. Non-JSON-RPC POSTs keep the
+    pre-A2A behaviour (405, as FastAPI answered before these routes)."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return Response(status_code=405)
+    if not isinstance(payload, dict) or "method" not in payload:
+        return Response(status_code=405)
+    card = agent_card(settings, _public_base(request))
+    body = a2a_svc.handle_rpc(
+        payload,
+        name=card["name"],
+        description=card["description"],
+        how=A2A_HOW,
+        version_header=request.headers.get("a2a-version"),
+        card_provider=lambda: card,
+    )
+    return JSONResponse(body)
+
+
+@app.post("/")
+async def root_a2a(request: Request):
+    return await _a2a_dispatch(request)
+
+
+@app.post("/a2a")
+async def a2a_endpoint(request: Request):
+    return await _a2a_dispatch(request)
 
 
 @app.get("/health")
