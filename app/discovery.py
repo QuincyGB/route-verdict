@@ -360,9 +360,21 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
 # the shape card verifiers (including the fleet's own
 # /v1/agent-card-verify on StallRow) read. No capability is claimed
 # that the service does not have: no streaming, no A2A task push
-# notifications.
+# notifications. The one extension declared is a2a-x402: the service
+# does take payment via the x402 protocol (the live 402 on every priced
+# route), and the declaration follows the a2a-x402 v0.1 spec exactly
+# (google-agentic-commerce/a2a-x402, spec §3) so card checkers such as
+# PayAPI Market's free check can confirm it.
 
 CARD_NAME = "RouteVerdict"
+
+# a2a-x402 v0.1 extension declaration (spec §2/§3: canonical URI,
+# recommended required: true for monetized skills).
+A2A_X402_EXTENSION = {
+    "uri": "https://github.com/google-a2a/a2a-x402/v0.1",
+    "description": "Supports payments using the x402 protocol for on-chain settlement.",
+    "required": True,
+}
 CARD_PROVIDER = {"organization": "Verdict Row", "url": "https://github.com/QuincyGB", "email": "patrol@verdictrow.com"}
 
 # The MCP server for this stall: a stdio wrapper (source-only — run by
@@ -477,6 +489,7 @@ def agent_card(settings: Settings, base_url: str) -> dict:
             "streaming": False,
             "pushNotifications": False,
             "stateTransitionHistory": False,
+            "extensions": [dict(A2A_X402_EXTENSION)],
         },
         "defaultInputModes": ["application/json"],
         "defaultOutputModes": ["application/json"],

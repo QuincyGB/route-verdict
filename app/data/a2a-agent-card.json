@@ -1,5 +1,12 @@
 {
   "capabilities": {
+    "extensions": [
+      {
+        "description": "Supports payments using the x402 protocol for on-chain settlement.",
+        "required": true,
+        "uri": "https://github.com/google-a2a/a2a-x402/v0.1"
+      }
+    ],
     "pushNotifications": false,
     "stateTransitionHistory": false,
     "streaming": false
