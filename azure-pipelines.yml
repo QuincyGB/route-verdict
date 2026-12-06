@@ -6,7 +6,7 @@
 # watched by Railway and deploys production, so demo pushes to main would
 # ship unverified code live. Nothing in this pipeline touches production.
 # No secret values live in this file. The Render deploy hook URL is stored
-# as a secret variable in the pipeline's variable group, and the app's own
+# as a secret variable in the pipeline's settings, and the app's own
 # secrets live in Render's environment settings.
 
 trigger:
