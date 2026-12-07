@@ -4,6 +4,7 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /srv
 
 COPY requirements.txt .
+# Install the pinned dependencies from requirements.txt.
 RUN pip install -r requirements.txt
 
 COPY app/ ./app/
