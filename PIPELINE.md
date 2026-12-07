@@ -138,3 +138,12 @@ Every deployment must be reversible.
 - Azure run 20261207.11 passed in 1m 25s and automatically deployed commit ce516ff. Both changes were comment-only, and both local test passes reported 179 tests passing.
 - Saved production and staging Bruno responses returned 200 for Health, Quote, and x402 discovery and 402 for the unpaid check. Compare the saved responses side by side. The JSON differences were the SQLite storage mode and path, payment recipients, service URLs, and the challenge fleet-pass extension. These results establish status parity and identify the fields that differ by environment.
 - In Render Events, rollback restored 8679c43 from ce516ff. The rollback deployment reached Live. Bruno Health returned 200 and reported ephemeral SQLite storage. Persistent record survival was not verified.
+
+### Staging delivery drill — 2026-12-07
+
+- Baseline / rerun: 179 passed in 3.34s / 179 passed in 4.31s. Each run reported one warning.
+- Pipeline comment: `97307d5`. Azure run `20261207.20` passed in 1m 10s. Render recorded a deploy-hook event and showed the matching commit Live at 3:46 p.m. PT.
+- Dockerfile comment: `90f221d`. Azure run `20261207.21` passed in 1m 33s. Render recorded a deploy-hook event and showed the matching commit Live at 3:51 p.m. PT.
+- Production vs staging (Health / Quote / Discovery / unpaid check): `200 / 200 / 200 / 402` in both. Both quotes were $0.03 USDC on Base. Production reported persistent storage and staging reported ephemeral storage. The response bodies had different storage paths, payment destinations and environment URLs. The production unpaid challenge advertised `fleet-pass`. The staging challenge omitted it.
+- Rollback: Render restored `97307d5` at 3:57 p.m. PT. Browser Health returned `ok: true` and Bruno Health returned `200`. Both reported ephemeral storage.
+- Scope: staging delivery and rollback verification with comment-only pipeline and Dockerfile changes. Persistent record survival remains unverified.
