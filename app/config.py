@@ -97,6 +97,15 @@ class Settings:
     # /v1/internal/* route that StallRow's /v1/orchestrate fans out
     # to; unset = route disabled (404). Never in discovery.
     fleet_internal_secret: str | None = None
+    # Gigbotic service credential (optional, Next-20 Round 2 item 7).
+    # When set, a POST /v1/check carrying this exact token in the
+    # x-service-token header runs the real check WITHOUT x402 payment
+    # (the Gigbotic job runner cannot settle USDC). Unset/empty =
+    # exempt path disabled and every unpaid call 402s as today.
+    # Exempt deliveries are ledgered locally under the
+    # "gigbotic-service" channel at amount 0 — never paid revenue.
+    # Never in discovery.
+    service_token: str | None = None
     cdp_api_key_id: str | None = None
     cdp_api_key_secret: str | None = None
 
@@ -147,5 +156,6 @@ def load_settings() -> Settings:
         db_path=db_path,
         db_persistent=db_persistent,
         fleet_internal_secret=os.environ.get("FLEET_INTERNAL_SECRET", "").strip() or None,
+        service_token=os.environ.get("ROUTEVERDICT_SERVICE_TOKEN", "").strip() or None,
         **{k.lower(): v for k, v in cdp_keys.items() if v is not None},
     )

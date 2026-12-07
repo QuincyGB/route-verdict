@@ -90,6 +90,19 @@ class CheckStore:
                 )
                 """
             )
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS service_deliveries (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    channel TEXT NOT NULL,
+                    route TEXT NOT NULL,
+                    resource_url TEXT NOT NULL,
+                    amount_units INTEGER NOT NULL DEFAULT 0,
+                    delivered_at TEXT NOT NULL,
+                    received_epoch REAL NOT NULL
+                )
+                """
+            )
             self._conn.commit()
 
     def latest(self, resource_url: str) -> dict | None:
@@ -223,6 +236,68 @@ class CheckStore:
             ).fetchall()
         return [
             {"stall": row[0], "wallet": row[1], "recorded_at": _iso_of(row[2])}
+            for row in rows
+        ]
+
+    # --- service-credential deliveries (Next-20 Round 2 item 7) -----
+    # Deliveries served under an internal service credential (the
+    # Gigbotic runner's exempt path) are NOT sales: no payment
+    # settled, so they never enter payer_history or the hub delivery
+    # ledger (whose funding kinds are all payment-backed and would
+    # reject a zero-amount record). They are ledgered HERE instead,
+    # one row per delivery, channel-tagged ("gigbotic-service") with
+    # amount_units pinned to 0 so no revenue report can ever count
+    # them as paid.
+
+    def record_service_delivery(
+        self, channel: str, route: str, resource_url: str
+    ) -> None:
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO service_deliveries (channel, route, "
+                "resource_url, amount_units, delivered_at, "
+                "received_epoch) VALUES (?, ?, ?, 0, ?, ?)",
+                (channel, route, resource_url, _iso_of(now), now),
+            )
+            self._conn.commit()
+
+    def service_delivery_count(self, channel: str | None = None) -> int:
+        with self._lock:
+            if channel is None:
+                row = self._conn.execute(
+                    "SELECT COUNT(*) FROM service_deliveries"
+                ).fetchone()
+            else:
+                row = self._conn.execute(
+                    "SELECT COUNT(*) FROM service_deliveries WHERE channel = ?",
+                    (channel,),
+                ).fetchone()
+        return int(row[0])
+
+    def list_service_deliveries(
+        self, channel: str | None = None, limit: int = 50
+    ) -> list[dict]:
+        query = (
+            "SELECT channel, route, resource_url, amount_units, "
+            "delivered_at FROM service_deliveries"
+        )
+        params: tuple = ()
+        if channel is not None:
+            query += " WHERE channel = ?"
+            params = (channel,)
+        query += " ORDER BY id DESC LIMIT ?"
+        params = params + (limit,)
+        with self._lock:
+            rows = self._conn.execute(query, params).fetchall()
+        return [
+            {
+                "channel": row[0],
+                "route": row[1],
+                "resource_url": row[2],
+                "amount_units": row[3],
+                "delivered_at": row[4],
+            }
             for row in rows
         ]
 

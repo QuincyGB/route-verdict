@@ -455,6 +455,28 @@ async def _attach_loop_offer(
     )
 
 
+# --- Gigbotic service-token exempt path (Next-20 Round 2 item 7) -----
+# The Gigbotic job runner cannot settle USDC, so the Assistant's kit
+# design gives it an internal service credential instead: a POST
+# /v1/check carrying ROUTEVERDICT_SERVICE_TOKEN in the
+# x-service-token header runs the real check with no x402 payment.
+# Token unset/empty = path disabled; wrong/absent token = the call
+# falls through to the untouched 402 flow below. Exempt deliveries
+# are ledgered in the local store under the "gigbotic-service"
+# channel at amount 0 (never payer memory, never the hub delivery
+# ledger, never revenue) and carry an x-delivery-channel header.
+SERVICE_TOKEN_HEADER = "x-service-token"
+SERVICE_CHANNEL = "gigbotic-service"
+
+
+def _service_token_ok(request: Request) -> bool:
+    token = settings.service_token
+    if not token:
+        return False
+    presented = request.headers.get(SERVICE_TOKEN_HEADER, "")
+    return bool(presented) and hmac.compare_digest(presented, token)
+
+
 @app.middleware("http")
 async def x402_middleware(request: Request, call_next):
     # Capture the parsed request body of a priced call for the
@@ -469,6 +491,29 @@ async def x402_middleware(request: Request, call_next):
             )
         except Exception:  # noqa: BLE001 — evidence is additive only
             request.state.paid_input = {}
+    # Service-token exempt path (item 7, see above): ONLY
+    # POST /v1/check, ONLY with the exact configured token.
+    if (
+        request.method == "POST"
+        and request.url.path == "/v1/check"
+        and _service_token_ok(request)
+    ):
+        response = await call_next(request)
+        if 200 <= response.status_code < 300:
+            # Fail-closed local ledgering, mirroring the paid
+            # paths: a delivery whose record cannot be written
+            # fails loudly rather than passing unrecorded.
+            get_store().record_service_delivery(
+                SERVICE_CHANNEL,
+                request.url.path,
+                str(
+                    (getattr(request.state, "paid_input", None) or {}).get(
+                        "resource_url", ""
+                    )
+                ),
+            )
+            response.headers["x-delivery-channel"] = SERVICE_CHANNEL
+        return response
     # A call presenting a Fleet Pass id is paid from the pass ledger
     # in StallRow: debit before the handler, refund on failure.
     from . import fleet_pass as _fleet_pass
