@@ -31,6 +31,7 @@ steps:
       pip install -r requirements.txt
     displayName: 'Install dependencies'
 
+  # Byte-compile the app package to catch syntax errors.
   - script: |
       python -m compileall -q app
     displayName: 'Syntax-check the app package'
