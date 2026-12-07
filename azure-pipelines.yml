@@ -46,5 +46,5 @@ steps:
   - script: |
       curl -fsS -X POST "$(RENDER_DEPLOY_HOOK_URL)"
     displayName: 'Deploy to Render staging (green runs only)'
-    # Call the Render deploy hook only after the earlier steps succeed.
+    # Send the staging deploy request only after the checks and image build pass.
     condition: succeeded()
