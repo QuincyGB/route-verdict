@@ -39,6 +39,7 @@ steps:
       python -m pytest -q
     displayName: 'Run the test suite'
 
+  # Build the container image from the Dockerfile.
   - script: |
       docker build -t $(imageName):$(Build.BuildId) .
     displayName: 'Build the Docker image'
