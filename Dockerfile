@@ -9,5 +9,5 @@ RUN pip install -r requirements.txt
 COPY app/ ./app/
 
 EXPOSE 8000
-# Honor the hosting PORT setting and use 8000 for local runs.
+# Use the platform port when provided, with 8000 as the local default.
 CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips=\"*\""]
