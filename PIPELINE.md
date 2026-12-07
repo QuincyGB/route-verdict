@@ -124,3 +124,10 @@ Every deployment must be reversible.
 - Render Events restored 4173022 from 69d0e48. Bruno Health returned
   200 after the rollback and reported ephemeral SQLite storage.
   Persistent record survival remains unverified.
+
+## Latest recorded staging drill
+
+- Azure run [20261207.6](https://dev.azure.com/quincyGB/RouteVerdict/_build/results?buildId=9) passed in 1m 30s. Its deploy hook made commit 4eb8439 Live on Render staging.
+- Azure run [20261207.7](https://dev.azure.com/quincyGB/RouteVerdict/_build/results?buildId=10) passed in 1m 42s. Render automatically deployed commit 60be279. Both edits were comments, and the local test suite passed 179 tests before and after the edits.
+- Bruno recorded 200 for Health, Quote, and x402 discovery and 402 for the unpaid check. A recursive JSON comparison found stable differences in SQLite storage, payment recipients, environment URLs, and the fleet-pass challenge extension. Treat these as documented environment differences and investigate any further changes. No payment was sent.
+- In Render Events, rollback restored commit 4eb8439 from 60be279. The rollback deploy showed Live, and Bruno Health returned 200 with ephemeral SQLite storage. A health check verifies service recovery. Persistent record survival requires separate verification on persistent storage.
