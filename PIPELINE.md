@@ -109,3 +109,18 @@ Every deployment must be reversible.
   endpoint returned HTTP 200 and reported ephemeral storage. This
   verified code recovery and service health, with persistent record
   survival unverified.
+
+## Live retake verification
+
+- Azure job 20261207.1 passed in 1m 31s. Render deployed commit
+  4173022 from the green run. The YAML edit clarified staging scope.
+- Azure job 20261207.2 passed in 1m 31s. Render deployed commit
+  69d0e48 from the green run. The Dockerfile change clarified the
+  port fallback comment. Both local pytest runs passed 179 tests.
+- Bruno returned 200, 200, 200, and 402 in both environments.
+  The JSON comparison found differences in storage mode and path,
+  payment recipients, service URLs, and the challenge fleet-pass
+  extension. Exact field parity remains unverified.
+- Render Events restored 4173022 from 69d0e48. Bruno Health returned
+  200 after the rollback and reported ephemeral SQLite storage.
+  Persistent record survival remains unverified.
