@@ -34,7 +34,7 @@ steps:
   - script: |
       python -m compileall -q app
     displayName: 'Syntax-check the app package'
-
+  # Run the full test suite before building the container image.
   - script: |
       python -m pytest -q
     displayName: 'Run the test suite'
