@@ -147,3 +147,22 @@ Every deployment must be reversible.
 - Production vs staging (Health / Quote / Discovery / unpaid check): `200 / 200 / 200 / 402` in both. Both quotes were $0.03 USDC on Base. Production reported persistent storage and staging reported ephemeral storage. The response bodies had different storage paths, payment destinations and environment URLs. The production unpaid challenge advertised `fleet-pass`. The staging challenge omitted it.
 - Rollback: Render restored `97307d5` at 3:57 p.m. PT. Browser Health returned `ok: true` and Bruno Health returned `200`. Both reported ephemeral storage.
 - Scope: staging delivery and rollback verification with comment-only pipeline and Dockerfile changes. Persistent record survival remains unverified.
+
+### Staging delivery drill — 2026-12-08
+
+- The local baseline passed 179 tests in 3.29s. The Dockerfile rerun passed the same 179 tests
+  in 3.95s. Each run reported one warning.
+- `72a955f` — Clarify the syntax check step in the staging pipeline. Azure run `20261208.3`
+  succeeded in 1m 17s. Render reported a deploy-hook event and showed the matching build Live at
+  10:57 a.m. PT.
+- `404a225` — Clarify the source copy step. Azure run `20261208.4` succeeded in 1m 15s. Render
+  reported a deploy-hook event and showed the matching build Live at 11:04 a.m. PT.
+- Production and staging both returned `200 / 200 / 200 / 402` for Health, Price Quote, x402
+  Discovery, and the unpaid Check. Both quotes were $0.03 USDC on Base. Production used
+  persistent storage and staging used ephemeral storage. The responses differed in storage mode
+  and path, payment destinations, environment-specific discovery details, and the Fleet Pass
+  challenge extension. No payment was sent.
+- Render rollback restored `72a955f` from `404a225` at 11:10 a.m. PT. Browser Health and Bruno
+  staging Health both returned 200 with ephemeral storage.
+- The two changes were comment-only. The drill verified staging delivery and rollback.
+  Persistent record survival was outside the drill scope.
