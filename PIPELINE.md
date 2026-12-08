@@ -166,3 +166,22 @@ Every deployment must be reversible.
   staging Health both returned 200 with ephemeral storage.
 - The two changes were comment-only. The drill verified staging delivery and rollback.
   Persistent record survival was outside the drill scope.
+
+### Staging delivery drill — 2026-12-08 (final take)
+
+- The local baseline passed 179 tests in 3.38s. The Dockerfile rerun passed the same 179 tests
+  in 2.35s.
+- `cbad4dd` — Clarify the syntax check step in the staging pipeline. Azure run `20261208.6`
+  succeeded in 1m 18s. Render reported a deploy-hook event and showed the matching build Live at
+  12:16 p.m. PT.
+- `2015af3` — Clarify the source copy step. Azure run `20261208.7` succeeded in 1m 12s. Render
+  reported a deploy-hook event and showed the matching build Live at 12:23 p.m. PT.
+- Production and staging both returned `200 / 200 / 200 / 402` for Health, Price Quote, x402
+  Discovery, and the unpaid Check. Both quotes were $0.03 USDC on Base. Production used
+  persistent storage and staging used ephemeral storage. The responses differed in storage mode
+  and path, payment destinations, environment-specific discovery details, and the Fleet Pass
+  challenge extension. No payment was sent.
+- Render rollback restored `cbad4dd` from `2015af3` at 12:31 p.m. PT. Browser Health and Bruno
+  staging Health both returned 200 with ephemeral storage.
+- The two changes were comment-only. The drill verified staging delivery and rollback.
+  Persistent record survival was outside the drill scope.
