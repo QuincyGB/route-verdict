@@ -90,6 +90,8 @@ class Settings:
     # under a mounted volume (e.g. a Railway Volume at /data) survives
     # redeploys; the container's own disk is wiped by them. Reported
     # in /health so a silent reset is visible from outside.
+    canonical_base_url: str = "https://route-verdict.verdictrow.com"
+    display_name: str = "RouteVerdict"
     db_persistent: bool = False
     # Coinbase CDP facilitator credentials (optional). Only used when
     # X402_FACILITATOR_URL points at CDP — see use_cdp below.
@@ -151,6 +153,8 @@ def load_settings() -> Settings:
         network=network,
         facilitator_url=facilitator_url,
         service_name=os.environ.get("X402_SERVICE_NAME", "route-verdict").strip(),
+        canonical_base_url=os.environ.get("X402_CANONICAL_BASE_URL", "https://route-verdict.verdictrow.com").strip().rstrip("/"),
+        display_name=os.environ.get("X402_DISPLAY_NAME", "RouteVerdict").strip(),
         fetch_timeout_s=float(os.environ.get("ROUTE_VERDICT_FETCH_TIMEOUT_S", "10")),
         port=int(os.environ.get("PORT", "3000")),
         db_path=db_path,
