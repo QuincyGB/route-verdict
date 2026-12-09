@@ -185,3 +185,17 @@ Every deployment must be reversible.
   staging Health both returned 200 with ephemeral storage.
 - The two changes were comment-only. The drill verified staging delivery and rollback.
   Persistent record survival was outside the drill scope.
+
+### Staging delivery drill - 2026-12-09 (next demo)
+
+- Local tests: 179 passed in 3.52s. Rerun: 179 passed in 3.74s.
+- `e30501f` - Clarify the syntax check step in the staging pipeline. Azure `20261209.5`
+  succeeded in 1m 18s. Render deploy hook: Live at 12:51 p.m. local time.
+- `757f1ba` - Clarify the source copy step. Azure `20261209.6` succeeded in 1m 28s. Render
+  deploy hook: Live at 12:58 p.m. local time.
+- Health / Quote / Discovery / unpaid Check: 200 / 200 / 200 / 402 in both environments. Both
+  quoted $0.03 USDC on Base. Production was persistent and staging was ephemeral. Other
+  observed differences: payment destinations, environment-specific discovery details, the
+  Fleet Pass challenge extension.
+- Rollback: Render restored `e30501f` at 1:05 p.m. local time. Safari and Bruno both returned
+  200. Verification of persistent record survival requires a separate test.
