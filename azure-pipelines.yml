@@ -31,7 +31,7 @@ steps:
       pip install -r requirements.txt
     displayName: 'Install dependencies'
 
-  # Check python syntax before tests by byte compling app/.
+  # Check python syntax before tests by byte compling app/.ss
   - script: |
       python -m compileall -q app
     displayName: 'Syntax-check the app package'
