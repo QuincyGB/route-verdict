@@ -205,4 +205,4 @@ Every deployment must be reversible.
 - Pipeline stages. Install dependencies, check syntax, run tests, build Docker, then deploy to staging on success.
 - Bruno comparison. Health, Quote, Discovery, and unpaid Check returned 200/200/200/402 in both environments. Staging storage was ephemeral.
 - Rollback. In Render Events, choose the first live deploy, confirm Rollback, wait for Live, then recheck Health. Safari and Bruno both returned 200.
-- Data check. The same history lookup for example.com returned 200 and zero records before and after rollback. Persistence was unverified.
+- Data check. After rollback, the staging history lookup for example.com returned HTTP 200 and zero records. Persistence was unverified.
