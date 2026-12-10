@@ -8,6 +8,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 # Copy the application source into the image.
+# With WORKDIR /srv, this copies the package to /srv/app/.
 COPY app/ ./app/
 
 EXPOSE 8000
