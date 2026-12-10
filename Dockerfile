@@ -7,7 +7,7 @@ COPY requirements.txt .
 # Install the pinned dependencies from requirements.txt.
 RUN pip install -r requirements.txt
 
-# Copy app/ into /srv/app/ so Uvicorn can import app.main.
+# Copy the application source into the image.
 COPY app/ ./app/
 
 EXPOSE 8000
