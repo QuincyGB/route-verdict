@@ -202,11 +202,7 @@ Every deployment must be reversible.
 
 ### Staging delivery drill - 2026-12-09
 
-- Local tests: baseline 179 passed in 3.33s; rerun 179 passed in 3.61s.
-- Pipeline: install, syntax check, tests, Docker build, then staging deploy on success.
-- Run 1: Azure 20261210.1, ce1d98b, succeeded in 1m 12s; Render revision Live via hook at 11:02 PM local time.
-- Run 2: Azure 20261210.2, 0a3ec36, succeeded in 2m 15s; Render revision Live via hook at 11:11 PM local time.
-- Health / Quote / Discovery / unpaid Check: 200 / 200 / 200 / 402 in both environments. Both quoted $0.03 USDC on Base. Production was persistent and staging was ephemeral. Other observed differences: payment destinations, environment-specific discovery details, the Fleet Pass challenge extension.
-- Rollback: restored ce1d98b at 11:22 PM local time. Safari Health 200; Bruno Health 200.
-- Separate data check: https://example.com/ returned HTTP 200 with 0 records before and 0 after. No existing record was available to verify persistence.
-- For failures, read the failed Azure job step. For rollback, restore the previous verified deploy in Render and recheck Health and data separately.
+- Pipeline stages. Install dependencies, check syntax, run tests, build Docker, then deploy to staging on success.
+- Bruno comparison. Health, Quote, Discovery, and unpaid Check returned 200/200/200/402 in both environments. Staging storage was ephemeral.
+- Rollback. In Render Events, choose the first live deploy, confirm Rollback, wait for Live, then recheck Health. Safari and Bruno both returned 200.
+- Data check. The same history lookup for example.com returned 200 and zero records before and after rollback. Persistence was unverified.
