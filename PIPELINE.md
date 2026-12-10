@@ -199,3 +199,14 @@ Every deployment must be reversible.
   Fleet Pass challenge extension.
 - Rollback: Render restored `e30501f` at 1:05 p.m. local time. Safari and Bruno both returned
   200. Verification of persistent record survival requires a separate test.
+
+### Staging delivery drill - 2026-12-09
+
+- Local tests: baseline 179 passed in 3.33s; rerun 179 passed in 3.61s.
+- Pipeline: install, syntax check, tests, Docker build, then staging deploy on success.
+- Run 1: Azure 20261210.1, ce1d98b, succeeded in 1m 12s; Render revision Live via hook at 11:02 PM local time.
+- Run 2: Azure 20261210.2, 0a3ec36, succeeded in 2m 15s; Render revision Live via hook at 11:11 PM local time.
+- Health / Quote / Discovery / unpaid Check: 200 / 200 / 200 / 402 in both environments. Both quoted $0.03 USDC on Base. Production was persistent and staging was ephemeral. Other observed differences: payment destinations, environment-specific discovery details, the Fleet Pass challenge extension.
+- Rollback: restored ce1d98b at 11:22 PM local time. Safari Health 200; Bruno Health 200.
+- Separate data check: https://example.com/ returned HTTP 200 with 0 records before and 0 after. No existing record was available to verify persistence.
+- For failures, read the failed Azure job step. For rollback, restore the previous verified deploy in Render and recheck Health and data separately.
