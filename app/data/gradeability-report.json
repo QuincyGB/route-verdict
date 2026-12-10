@@ -1,11 +1,11 @@
 {
   "base_url": "https://route-verdict-production.up.railway.app",
   "checker_state": {
-    "last_run": "2026-12-06T06:59:51.866486+00:00",
+    "last_run": "2026-12-10T18:10:09.081519+00:00",
     "routes": {
       "/v1/check": {
         "class": "OK",
-        "detail": "402, Base accept OK (30000 units to payTo) (PAYMENT-REQUIRED header 14860 chars)",
+        "detail": "402, Base accept OK (30000 units to payTo) (PAYMENT-REQUIRED header 14864 chars)",
         "status": "ok"
       }
     },
@@ -15,12 +15,12 @@
       "status": "ok"
     },
     "source": "fleet-checker state.json (check.py), quoted read-only",
-    "summary": "70/70 routes OK, 5/5 services OK, 1 HEADER-WARN"
+    "summary": "71/71 routes OK, 5/5 services OK"
   },
-  "generated_at": "2026-12-06T07:51:11Z",
+  "generated_at": "2026-12-10T18:19:40Z",
   "generated_by": "Ren, Verdict Row Patrol — patrol@verdictrow.com",
   "generator_run": {
-    "run_at": "2026-12-06T07:51:11Z",
+    "run_at": "2026-12-10T18:19:40Z",
     "source": "fresh unpaid probes by gradeability_report.py build — the generator's own run, NOT the standing checker's"
   },
   "overall_pass": true,
@@ -39,7 +39,7 @@
       "payto_match": true,
       "price": "$0.03",
       "price_match": true,
-      "resource": "https://route-verdict-production.up.railway.app/v1/check",
+      "resource": "https://route-verdict.verdictrow.com/v1/check",
       "route": "/v1/check",
       "sdk_parse": {
         "basis": "installed x402 SDK challenge model (PaymentRequired/PaymentRequiredV1), run locally in the generator over the unpaid 402 challenge — the same parse Sign Reader performs server-side, replicated so no paid call is made",
@@ -48,12 +48,12 @@
       }
     }
   ],
-  "signature": "0xd1989d9ff949319a458d6c5790e969d50ec4ee44757882c3a2d5068eaba4a2ae0bd96ab9ae13aea15b6edb1b217e09392b8b43454106ef19f63226f76d3047e91b",
+  "signature": "0x834b79975075cbe805bc46f922a32135c21ce624d107ff4e9e62288d1d718d362a8af857f0b922a4ee4c0990d2869e804b1f6a6a4374cfbaebff393b77670c3d1b",
   "signer": "0xa4f183a6799F0310FcCC545B07F2DcC960223de2",
   "spec_checks": {
     "base_asset_usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "base_network": "eip155:8453",
-    "discovery_payto": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+    "discovery_payto": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
     "discovery_payto_is_fleet_wallet": true,
     "discovery_served_and_parses": true,
     "method": "listed side from the stall's live /.well-known/x402; live side from fresh unpaid POST {} probes (HTTP 402, payment-required challenge decoded locally); SDK parse run locally with the installed x402 SDK models — no paid call is ever made"

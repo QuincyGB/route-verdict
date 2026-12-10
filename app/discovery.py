@@ -30,7 +30,11 @@ USDC_ASSET = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 # publish-and-verify: the proofs must stay published permanently — removing
 # them un-verifies the x402scan listing. DO NOT REMOVE.
 OWNERSHIP_PROOFS = [
-    "0x8c2ed7029c8144956320b45dc4deb1ad0eccbd23cb7ee02ce0851b8ebea592386af46d9687b85f62424f96374763d3419b48a3107f0a54f4c70c36ba19ba518c1c"
+    "0x8c2ed7029c8144956320b45dc4deb1ad0eccbd23cb7ee02ce0851b8ebea592386af46d9687b85f62424f96374763d3419b48a3107f0a54f4c70c36ba19ba518c1c",
+    # ops payTo, EIP-191 bare origin https://route-verdict-production.up.railway.app (2026-12-10, appended)
+    "0xd192c25cf705917ac3cd48b8b09f4a0062bc607e41c8ad78a32a5c512537c0bc0ce68d4bc789c3b96b233bcf29439ea821de3c43fca37658b93fe9826af890581b",
+    # ops payTo, EIP-191 bare origin https://route-verdict.verdictrow.com (2026-12-10, appended)
+    "0xa1d7f045d955bff3713f6cbe2d870bc9ed36884ccb1fe98f977aeb33ea0ac17c13dd119ee27a551c6bfd7aebf099258139b2148117247105579263a5026731ab1c",
 ]
 
 

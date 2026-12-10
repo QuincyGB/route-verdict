@@ -31,7 +31,7 @@
   "services": [
     {
       "amount": "30000",
-      "endpoint": "https://route-verdict-production.up.railway.app/v1/check",
+      "endpoint": "https://route-verdict.verdictrow.com/v1/check",
       "name": "/v1/check"
     }
   ],
@@ -58,19 +58,13 @@
         "usd": "0.03"
       },
       "tags": [
-        "x402",
-        "trust",
+        "x402-endpoint-check",
+        "endpoint-verification",
         "liveness",
-        "monitoring",
-        "verification",
-        "agents",
-        "delivery-verified",
         "preflight",
-        "drift",
-        "payto",
-        "endpoint-verification"
+        "drift"
       ],
-      "url": "https://route-verdict-production.up.railway.app/v1/check"
+      "url": "https://route-verdict.verdictrow.com/v1/check"
     }
   ],
   "url": "https://route-verdict-production.up.railway.app",

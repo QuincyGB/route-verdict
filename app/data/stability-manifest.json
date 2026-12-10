@@ -10,9 +10,9 @@
     ],
     "statement": "Prices and output schemas recorded here change only under a new signed manifest version, published before or with the change taking effect; changes are also announced in the fleet's public change record as they land. A served route whose price or schema fingerprint disagrees with the latest signed manifest is a defect — report it to patrol@verdictrow.com."
   },
-  "issued_at": "2026-12-06T04:48:10Z",
+  "issued_at": "2026-12-10T18:19:00Z",
   "manifest": "verdict-row-stability/v1",
-  "pay_to": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+  "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
   "routes": [
     {
       "accepts": [
@@ -21,23 +21,23 @@
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
           "maxTimeoutSeconds": 300,
           "network": "eip155:8453",
-          "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+          "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
           "scheme": "exact"
         }
       ],
       "method": "POST",
-      "resource": "https://route-verdict-production.up.railway.app/v1/check",
-      "schema_fingerprint": "sha256:e3c7385842d3026860b1c4fcca0e646850426d9871dc10b517c91a5874fd14a4"
+      "resource": "https://route-verdict.verdictrow.com/v1/check",
+      "schema_fingerprint": "sha256:d311358fcd75d16b03b4cd5387cb13faafb4c0f196ef4312bda3f8b61e712a28"
     },
     {
       "accepts": null,
       "method": "GET",
-      "resource": "https://route-verdict-production.up.railway.app/quote",
+      "resource": "https://route-verdict.verdictrow.com/quote",
       "schema_fingerprint": "sha256:06334c74179fe04003e14ffd129c8518b8c3380bfea5e3d1308f4f4888c8f6e2"
     }
   ],
-  "signature": "0xecab020c510cfd55793a0d10b7f26b813dd2b9e661b727186bc97898487e1c0e299f5effe88d4a55395ad17a5085c13308063d320c81f6a237cc90b614ca50011c",
+  "signature": "0xa18ae9504644da2f57d3727de3106a9b8e4a561605117504c601625486bc57eb0d0b5842c5490a306c91ac53cf7d1c0e794c85ba61a0c40f332369aa326cd34f1c",
   "signer": "0xa4f183a6799F0310FcCC545B07F2DcC960223de2",
   "stall": "route-verdict",
-  "version": "2026-12-06.1"
+  "version": "2026-12-10.1"
 }
