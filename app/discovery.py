@@ -205,7 +205,7 @@ CHECK_OUTPUT_EXAMPLE = {
         "amount_units": "20000",
         "network": "eip155:8453",
         "asset": USDC_ASSET,
-        "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+        "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "scheme": "exact",
         "x402_version": 2,
     },
@@ -375,7 +375,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                 "description": (
                     'Trust & liveness check for one x402 resource URL: live 402 probe (the probe sends no payment to the target), terms, discovery-schema quality, catalog presence, diff. Use this when auditing an unfamiliar x402 endpoint before paying or relying on it.'
                 ),
-                "tags": ["x402", "trust", "liveness", "monitoring", "verification", "agents", "delivery-verified", "preflight", "drift", "payto", "endpoint-verification"],
+                "tags": ["x402-endpoint-check", "endpoint-verification", "liveness", "preflight", "drift"],
                 "accepts": accepts,
                 "inputSchema": {**CHECK_INPUT_SCHEMA, "example": CHECK_INPUT_EXAMPLE},
                 "outputSchema": {**CHECK_OUTPUT_SCHEMA, "example": CHECK_OUTPUT_EXAMPLE},

@@ -72,7 +72,7 @@ async def test_catalog_lookup_non_http_failure_is_unknown():
     # harness found RuntimeError escaping) still reports "unknown",
     # per the catalog contract — it must not crash the check.
     cdp = await catalog.cdp_bazaar_presence(
-        _ExplodingClient(), "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F", "https://x.example/v1/y"
+        _ExplodingClient(), "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5", "https://x.example/v1/y"
     )
     assert cdp["status"] == "unknown"
     payai = await catalog.payai_presence(_ExplodingClient(), "https://x.example/v1/y")

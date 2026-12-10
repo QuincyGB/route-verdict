@@ -50,7 +50,7 @@ def _settings(**env):
 
 def _bare_settings(facilitator_url, **kw):
     return Settings(
-        pay_to="0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+        pay_to="0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         price_usdc="$0.05",
         network="eip155:8453",
         facilitator_url=facilitator_url,
@@ -95,7 +95,7 @@ def test_payai_url_constant_matches_settings_selection():
 
 def test_defaults_are_route_verdict_terms():
     s = _settings()
-    assert s.pay_to == "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
+    assert s.pay_to == "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
     assert s.price_usdc == "$0.03"
     assert s.network == "eip155:8453"
     assert s.service_name == "route-verdict"
@@ -217,7 +217,7 @@ def test_discovery_endpoints_live_and_consistent(client):
     resource = body["resources"][0]
     assert resource["price"] == "$0.03"
     assert resource["accepts"][0]["amount"] == "30000"
-    assert resource["accepts"][0]["payTo"] == "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
+    assert resource["accepts"][0]["payTo"] == "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
     assert resource["inputSchema"]["required"] == ["resource_url"]
     assert resource["inputSchema"]["example"] == CHECK_INPUT_EXAMPLE
     assert resource["outputSchema"]["example"] == CHECK_OUTPUT_EXAMPLE

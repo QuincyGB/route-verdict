@@ -112,7 +112,7 @@ routes = {
         description=CHECK_DESCRIPTION,
         mime_type="application/json",
         service_name=settings.display_name,  # ≤32 chars, forwarded to Bazaar
-        tags=["x402", "trust", "liveness", "monitoring", "verification", "agents"],
+        tags=["x402-endpoint-check", "endpoint-verification", "liveness", "preflight", "drift"],  # task words, max five (CDP truncation)
         extensions={
             "bazaar": bazaar_extension(),
             "fleet-pass": fleet_pass_extension(
@@ -832,7 +832,7 @@ async def index402_verify():
 @app.get("/.well-known/aipaygen-x402.txt", response_class=PlainTextResponse)
 async def aipaygen_verify():
     # AIPayGen domain-ownership verification: serves the payTo wallet address.
-    return "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
+    return settings.pay_to
 
 
 @app.get("/.well-known/agent-card.json")

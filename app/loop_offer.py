@@ -232,6 +232,10 @@ def loop_offer(payer: dict | None = None, route: str | None = None) -> dict:
             },
         ],
     }
+    # Completed-workflow next call: check -> (buyer decides) -> receipt.
+    block["next_call"] = {"route": "/v1/receipt-verify", "url": f"{ledger}/v1/receipt-verify",
+        "method": "POST", "price_usd": 0.002,
+        "when": "only after you choose to pay a route that passed this check, to verify the settlement tx; a failed check is a stop rule, not a discount"}
     if payer is not None:
         block["returning_payer"] = _returning_payer_block(payer, route)
     return block
