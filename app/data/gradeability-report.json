@@ -1,11 +1,11 @@
 {
   "base_url": "https://route-verdict-production.up.railway.app",
   "checker_state": {
-    "last_run": "2026-12-10T18:10:09.081519+00:00",
+    "last_run": "2026-12-11T22:14:15.391870+00:00",
     "routes": {
       "/v1/check": {
         "class": "OK",
-        "detail": "402, Base accept OK (30000 units to payTo) (PAYMENT-REQUIRED header 14864 chars)",
+        "detail": "402, Base accept OK (30000 units to payTo) (PAYMENT-REQUIRED header 14900 chars)",
         "status": "ok"
       }
     },
@@ -15,12 +15,12 @@
       "status": "ok"
     },
     "source": "fleet-checker state.json (check.py), quoted read-only",
-    "summary": "71/71 routes OK, 5/5 services OK"
+    "summary": "43/43 routes OK, 5/5 services OK"
   },
-  "generated_at": "2026-12-10T18:19:40Z",
+  "generated_at": "2026-12-11T22:47:33Z",
   "generated_by": "Ren, Verdict Row Patrol — patrol@verdictrow.com",
   "generator_run": {
-    "run_at": "2026-12-10T18:19:40Z",
+    "run_at": "2026-12-11T22:47:33Z",
     "source": "fresh unpaid probes by gradeability_report.py build — the generator's own run, NOT the standing checker's"
   },
   "overall_pass": true,
@@ -48,7 +48,7 @@
       }
     }
   ],
-  "signature": "0x834b79975075cbe805bc46f922a32135c21ce624d107ff4e9e62288d1d718d362a8af857f0b922a4ee4c0990d2869e804b1f6a6a4374cfbaebff393b77670c3d1b",
+  "signature": "0x8485cd50dca58fae384a3674d1293dc32fe7d79c9ed98caf447b154a2db31fc04aee6aa4d1a56d709e2d51ceb9df25770f9b01701326c1aaac8e993818fafe681b",
   "signer": "0xa4f183a6799F0310FcCC545B07F2DcC960223de2",
   "spec_checks": {
     "base_asset_usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
