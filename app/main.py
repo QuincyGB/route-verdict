@@ -95,7 +95,7 @@ CHECK_DESCRIPTION = (
     "Bazaar discovery-schema quality, CDP Bazaar and PayAI catalog "
     "presence, plus a diff against the previous check. Use this when an "
     "agent is about to pay an unfamiliar x402 endpoint and needs to know "
-    "it is alive, honestly described, and unchanged first."
+    "it is alive, honestly described, and unchanged first. Handler errors unsettled."
 )
 
 routes = {
