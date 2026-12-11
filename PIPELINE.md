@@ -207,9 +207,9 @@ Every deployment must be reversible.
 - Rollback. In Render Events, choose the first live deploy, confirm Rollback, wait for Live, then recheck Health. Safari and Bruno both returned 200.
 - Data check. After rollback, the staging history lookup for example.com returned HTTP 200 and zero records. Persistence was unverified.
 
-### Staging delivery drill - 2026-12-10
+## Staging delivery drill - 2026-12-10
 
-- Pipeline: install, syntax check, pytest, Docker build, then deploy staging via the hook on green.
-- Bruno: production and staging both returned 200/200/200/402. Quote matched at $0.03 USDC on Base. Production storage was persistent and staging ephemeral.
-- Rollback: in Render Events, select the first verified deploy, confirm Rollback and wait for Live. Safari and Bruno Health both returned 200.
-- Data check: staging History for https://example.com/ returned HTTP 200 with zero records. Persistence was unverified.
+- Stages: install, syntax check, tests, Docker build, deploy on green only. Local tests passed 179 in 5.89s and 179 in 3.30s. Azure 20261211.1 and 20261211.2 succeeded. Render staging went Live and Health returned 200.
+- Bruno: both returned 200, 200, 200, 402. Three cents USDC on Base matched. Storage and payment address differed by environment. Discovery and production-only Fleet Pass differed because staging is on an older branch.
+- Rollback: in Render Events, select the first verified deploy 8781dc6, choose Rollback, confirm, and wait for Live. Safari and Bruno Health both returned 200.
+- Data check: staging History returned 200 with zero records. The lookup worked. Persistence remains unverified on ephemeral storage.
