@@ -12,17 +12,24 @@ OpenAPI example object is named "worked_example", its summary says
 x-worked-example: {fixture: true}. No grader should mistake them
 for live results; buy the route for live data.
 
-Only examples are added — no route, price, or schema shape changes.
+Examples and the existing Bazaar output schema are added — no route,
+price, or schema shape changes.
 """
 
 from __future__ import annotations
 
 import copy
 
-from .discovery import CHECK_INPUT_EXAMPLE, CHECK_OUTPUT_EXAMPLE
+from .discovery import CHECK_OUTPUT_SCHEMA, CHECK_INPUT_EXAMPLE, CHECK_OUTPUT_EXAMPLE
 
 WORKED_EXAMPLES: dict[str, tuple[dict, dict]] = {
     "/v1/check": (CHECK_INPUT_EXAMPLE, CHECK_OUTPUT_EXAMPLE),
+}
+
+# Same output-schema objects the Bazaar extensions publish (single
+# source in app/discovery.py); AgentCash reads responses.200 schema.
+OUTPUT_SCHEMAS: dict[str, dict] = {
+    "/v1/check": CHECK_OUTPUT_SCHEMA,
 }
 
 FIXTURE_SUMMARY = (
@@ -74,6 +81,7 @@ def add_worked_examples(schema: dict) -> dict:
         rcontent = ok.setdefault("content", {}).setdefault(
             "application/json", {}
         )
+        rcontent["schema"] = copy.deepcopy(OUTPUT_SCHEMAS[path])
         rcontent["examples"] = {
             "worked_example": {
                 "summary": FIXTURE_SUMMARY,
