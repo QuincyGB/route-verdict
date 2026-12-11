@@ -8,6 +8,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 # Copy app/ into /srv/app/ so Uvicorn can import app.main.
+# Wirh Workdir /srv, this copies the packageto /srv/app.git
 COPY app/ ./app/
 
 EXPOSE 8000
