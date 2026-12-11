@@ -206,3 +206,10 @@ Every deployment must be reversible.
 - Bruno comparison. Health, Quote, Discovery, and unpaid Check returned 200/200/200/402 in both environments. Staging storage was ephemeral.
 - Rollback. In Render Events, choose the first live deploy, confirm Rollback, wait for Live, then recheck Health. Safari and Bruno both returned 200.
 - Data check. After rollback, the staging history lookup for example.com returned HTTP 200 and zero records. Persistence was unverified.
+
+### Staging delivery drill - 2026-12-10
+
+- Pipeline: install, syntax check, pytest, Docker build, then deploy staging via the hook on green.
+- Bruno: production and staging both returned 200/200/200/402. Quote matched at $0.03 USDC on Base. Production storage was persistent and staging ephemeral.
+- Rollback: in Render Events, select the first verified deploy, confirm Rollback and wait for Live. Safari and Bruno Health both returned 200.
+- Data check: staging History for https://example.com/ returned HTTP 200 with zero records. Persistence was unverified.
