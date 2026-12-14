@@ -1,10 +1,9 @@
-"""Next-20 item 13: every priced route's 402 challenge carries the
-Fleet Pass value line — the pass math at the moment of the challenge.
-
-The line lives in the challenge's `fleet-pass` extension (info.
-description), NOT in resource.description (451 chars today; CDP
-caps descriptions at 500). The challenge must stay a valid x402 v2
-challenge: accepts[] untouched, body mirrors header.
+"""Next-20 item 13, trimmed 2026-12-14 for the default-aiohttp
+header budget: the priced route's 402 challenge carries the compact
+Fleet Pass extension (product/buy/price/header only); full terms
+remain on StallRow's fleet-pass and discovery surfaces. The
+challenge must stay a valid x402 v2 challenge: accepts[] untouched,
+body mirrors header.
 """
 
 import base64
@@ -28,19 +27,14 @@ def _challenge():
     return challenge
 
 
-def test_402_challenge_carries_fleet_pass_math():
+def test_402_challenge_carries_compact_fleet_pass():
     challenge = _challenge()
-    ext = challenge["extensions"]["fleet-pass"]["info"]
-    line = ext["description"]
-    # $0.03 list: $5 -> 166 calls, $20 -> 666 calls (balance debits
-    # list price per call; terms from stall-row fleetpass registry).
-    assert "Fleet Pass" in line
-    assert "$5" in line and "90-day" in line
-    assert "166 calls" in line and "666" in line
-    assert "x-fleet-pass" in line
-    assert ext["buy"].startswith("POST https://stall-row")
-    assert ext["pass_price_usd"] == "5.00"
-    assert ext["expiry_days"] == 90
+    assert challenge["extensions"]["fleet-pass"]["info"] == {
+        "product": "Fleet Pass",
+        "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
+        "pass_price_usd": "5.00",
+        "header": "x-fleet-pass",
+    }
 
 
 def test_402_challenge_shape_unchanged():

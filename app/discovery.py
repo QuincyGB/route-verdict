@@ -10,6 +10,7 @@ here. A test validates the shipped example against the schema.
 
 from __future__ import annotations
 
+import copy
 import json
 
 from .config import Settings
@@ -250,41 +251,59 @@ CHECK_OUTPUT_EXAMPLE = {
 }
 
 
-def fleet_pass_extension(price_units: int, price_display: str) -> dict:
-    """Fleet Pass value line for the 402 challenge (Next-20 item 13).
+def _challenge_capped_schema(schema: dict, max_property_levels: int = 2) -> dict:
+    """C2 challenge-only schema (2026-12-14 header budget): nested
+    description strings stripped and schema nesting capped at two
+    property levels (properties/required beyond the cap dropped).
+    Top-level names, types and required survive, the example stays
+    full, and the full constant remains in the manifest/OpenAPI and
+    other discovery surfaces."""
+    def strip(node):
+        if isinstance(node, dict):
+            return {k: strip(v) for k, v in node.items()
+                    if not (k == "description" and isinstance(v, str))}
+        if isinstance(node, list):
+            return [strip(v) for v in node]
+        return copy.deepcopy(node)
 
-    The pass math a stranger needs at the moment of the challenge:
-    Fleet Pass is a prepaid USDC balance sold by StallRow
-    (POST /v1/fleet-pass $5 / /v1/fleet-pass-20 $20, 90-day expiry)
-    that spends at list price on every per-call route across all
-    five fleet stalls, debited per call from the pass balance when
-    the buyer presents the pass id in the x-fleet-pass header. The
-    line lives in its own challenge extension (the x402 v2
-    extensions map is the protocol's extensibility point) rather
-    than in resource.description: descriptions are capped at 500
-    chars by CDP, and this route's already runs 451.
+    def walk(node, level):
+        if not isinstance(node, dict):
+            return node
+        capped = level >= max_property_levels and "properties" in node
+        out = {}
+        for key, value in node.items():
+            if key == "properties":
+                if level >= max_property_levels:
+                    continue
+                out[key] = {n: walk(v, level + 1) for n, v in value.items()}
+            elif key == "required" and capped:
+                continue
+            elif isinstance(value, dict):
+                out[key] = walk(value, level)
+            else:
+                out[key] = copy.deepcopy(value)
+        return out
+
+    return walk(strip(schema), 0)
+
+
+def fleet_pass_extension(price_units: int, price_display: str) -> dict:
+    """Fleet Pass pointer for the 402 challenge (Next-20 item 13).
+
+    Challenge-only header budget (2026-12-14, /v1/check is this
+    stall's only priced route): product/buy/pass_price_usd/header
+    only, without the long value/call-count/entitlement prose. The
+    pass still works and is still advertised; full terms remain on
+    StallRow's fleet-pass and discovery surfaces. price_units/
+    price_display stay in the signature for call-site compatibility;
+    payment terms themselves are in accepts.
     """
-    calls_5 = 5_000_000 // price_units if price_units else 0
-    calls_20 = 20_000_000 // price_units if price_units else 0
-    line = (
-        "Fleet Pass: this call is free with a Fleet Pass \u2014 $5 of "
-        "prepaid credit (StallRow POST /v1/fleet-pass, 90-day expiry) "
-        "spends at list price on every per-call route across all five "
-        f"fleet stalls; at this route's {price_display} list price a "
-        f"$5 pass covers {calls_5} calls and a $20 pass covers "
-        f"{calls_20}. Present the pass id in the x-fleet-pass header "
-        "instead of paying per call."
-    )
+    _ = (price_units, price_display)
     return {
         "info": {
-            "description": line,
             "product": "Fleet Pass",
             "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
             "pass_price_usd": "5.00",
-            "pass_credit_usd": "5.00",
-            "working_pass_price_usd": "20.00",
-            "expiry_days": 90,
-            "debit": "list price per call, from pass balance",
             "header": "x-fleet-pass",
         }
     }
@@ -309,7 +328,9 @@ def bazaar_extension() -> dict:
             "output": {
                 "type": "json",
                 "example": CHECK_OUTPUT_EXAMPLE,
-                "schema": CHECK_OUTPUT_SCHEMA,
+                # C2 challenge-only: descriptions stripped, two
+                # property levels; full schema in manifest/OpenAPI.
+                "schema": _challenge_capped_schema(CHECK_OUTPUT_SCHEMA),
             },
         },
         "schema": {
@@ -331,7 +352,8 @@ def bazaar_extension() -> dict:
                     "type": "object",
                     "properties": {
                         "type": {"type": "string"},
-                        "example": CHECK_OUTPUT_SCHEMA,
+                        # A: meta-schema does not repeat the output schema.
+                        "example": {"type": "object"},
                         "schema": {"type": "object"},
                     },
                     "required": ["type"],

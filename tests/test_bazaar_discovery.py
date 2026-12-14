@@ -23,6 +23,7 @@ from app.discovery import (
     CHECK_INPUT_SCHEMA,
     CHECK_OUTPUT_EXAMPLE,
     CHECK_OUTPUT_SCHEMA,
+    _challenge_capped_schema,
     bazaar_extension,
     x402_manifest,
 )
@@ -154,13 +155,24 @@ def test_output_schema_types_every_field():
     ]
     diff = props["diff"]["properties"]
     assert diff["prior_check"]["type"] == "boolean"
-    # The example must validate — and the schema must be reachable from
-    # the extension itself, not hollow.
+    # Challenge-only header budget (2026-12-14): C2 schema in info
+    # (descriptions stripped, two property levels; full constant
+    # remains in the manifest/OpenAPI, pinned below), and the
+    # meta-schema does not repeat it. Example stays full.
     ext = bazaar_extension()
-    assert ext["info"]["output"]["schema"] == CHECK_OUTPUT_SCHEMA
-    assert ext["schema"]["properties"]["output"]["properties"]["example"] == (
-        CHECK_OUTPUT_SCHEMA
-    )
+    challenge_schema = ext["info"]["output"]["schema"]
+    assert challenge_schema == _challenge_capped_schema(CHECK_OUTPUT_SCHEMA)
+    assert challenge_schema["required"] == CHECK_OUTPUT_SCHEMA["required"]
+    assert set(challenge_schema["properties"]) == set(CHECK_OUTPUT_SCHEMA["properties"])
+    assert challenge_schema["properties"]["verdict"]["enum"] == ["TRUSTED", "CAUTION", "AVOID"]
+    assert "description" not in challenge_schema["properties"]["score"]
+    # Two property levels survive; the third is capped.
+    assert "x402_valid" in challenge_schema["properties"]["liveness"]["properties"]
+    assert "properties" not in challenge_schema["properties"]["catalog"]["properties"]["cdp_bazaar"]
+    assert ext["info"]["output"]["example"] == CHECK_OUTPUT_EXAMPLE
+    jsonschema.validate(instance=CHECK_OUTPUT_EXAMPLE, schema=challenge_schema)
+    assert ext["schema"]["properties"]["output"]["properties"]["example"] == {"type": "object"}
+    jsonschema.validate(instance=ext["info"], schema=ext["schema"])
 
 
 def test_manifest_resource_carries_both_example_keys():
