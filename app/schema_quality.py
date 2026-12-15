@@ -85,7 +85,7 @@ def evaluate_schema_quality(bazaar: dict | None, description: str | None) -> dic
             deduct(
                 "hollow output (example only, no schema)",
                 45,
-                "info.output carries only type/example — the hollow shape 87.8% of listings ship. No field is typed, so a buyer cannot validate a response.",
+                "info.output carries only type/example — a hollow shape with no typed schema. No field is typed, so a buyer cannot validate a response.",
             )
         elif not _schema_types_real_fields(out_schema):
             hollow = True

@@ -21,7 +21,7 @@ payout wallet.
    payTo, scheme, x402 version.
 3. **Schema quality** — is a Bazaar discovery extension present? Does its
    output schema type real fields, or is it hollow (`{"type", "example"}`
-   only — the shape 87.8% of listings ship)? Scored 0–100 with named
+   only — a hollow shape with no typed schema)? Scored 0–100 with named
    deductions, including the >500-char description trap that makes the
    CDP facilitator reject payments.
 4. **Catalog presence** — is the resource listed in the **CDP Bazaar**
@@ -106,14 +106,14 @@ payTo (`0xb33552AD6a8Db13Da464674C40b90A82f80C79D5`), contact
 patrol@verdictrow.com (Ren, Verdict Row Patrol).
 
 - **Inspector Quickstart Pack** (hosted on StallRow):
-  [curl](https://stall-row-production.up.railway.app/quickstart/curl) ·
-  [Python](https://stall-row-production.up.railway.app/quickstart/python) ·
-  [TypeScript](https://stall-row-production.up.railway.app/quickstart/typescript)
-- **Fleet tools index:** https://stall-row-production.up.railway.app/tools
-  (machine-readable: https://stall-row-production.up.railway.app/tools.json)
+  [curl](https://stall-row.verdictrow.com/quickstart/curl) ·
+  [Python](https://stall-row.verdictrow.com/quickstart/python) ·
+  [TypeScript](https://stall-row.verdictrow.com/quickstart/typescript)
+- **Fleet tools index:** https://stall-row.verdictrow.com/tools
+  (machine-readable: https://stall-row.verdictrow.com/tools.json)
 - **This stall's MCP server:** [route-verdict-mcp](https://github.com/QuincyGB/route-verdict-mcp) —
   manifest (server.json):
   https://github.com/QuincyGB/route-verdict-mcp/blob/main/server.json (stdio)
-- **Discovery bundle (fleet):** https://route-verdict-production.up.railway.app/.well-known/verdict-row.json
-- **A2A agent card:** https://route-verdict-production.up.railway.app/.well-known/a2a-agent-card.json
-- **Full agent docs:** https://route-verdict-production.up.railway.app/llms-full.txt (index: https://route-verdict-production.up.railway.app/llms.txt)
+- **Discovery bundle (fleet):** https://route-verdict.verdictrow.com/.well-known/verdict-row.json
+- **A2A agent card:** https://route-verdict.verdictrow.com/.well-known/a2a-agent-card.json
+- **Full agent docs:** https://route-verdict.verdictrow.com/llms-full.txt (index: https://route-verdict.verdictrow.com/llms.txt)

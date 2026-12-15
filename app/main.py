@@ -663,7 +663,7 @@ keys: <em>payment is the authentication.</em></p>
       live challenge</li>
   <li><strong>schema quality</strong> — whether the Bazaar discovery output
       schema types real fields or is hollow (<code>{"type", "example"}</code>
-      only — the shape 87.8% of listings ship)</li>
+      only — a hollow shape with no typed schema)</li>
   <li><strong>catalog presence</strong> — listed in the CDP Bazaar? In the
       PayAI index? (a failed lookup reports <code>unknown</code>, never a
       fabricated "not listed")</li>
@@ -672,7 +672,7 @@ keys: <em>payment is the authentication.</em></p>
 </ul>
 
 <h2>How to call it</h2>
-<pre>curl -X POST https://route-verdict-production.up.railway.app/v1/check \\
+<pre>curl -X POST https://route-verdict.verdictrow.com/v1/check \\
   -H 'content-type: application/json' \\
   -d '{"resource_url":"https://some-service.example.com/v1/endpoint"}'</pre>
 <p>Unpaid calls return an HTTP 402 x402 challenge. Pay $0.03 USDC on Base

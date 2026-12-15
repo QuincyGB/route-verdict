@@ -595,7 +595,7 @@ async def run_check(
             deduct(
                 "hollow discovery schema",
                 20,
-                "The extension's output is example-only ({type, example}) with no typed schema — the shape 87.8% of listings ship.",
+                "The extension's output is example-only ({type, example}) with no typed schema — a hollow shape with no typed schema.",
             )
         elif schema_quality["score"] is not None and schema_quality["score"] < 100:
             deduct(
