@@ -150,10 +150,19 @@ CHECK_OUTPUT_SCHEMA = {
         },
         "catalog": {
             "type": "object",
+            # settled/x402scan (added 2026-12-18) are always present in
+            # live responses but deliberately stay out of "required"
+            # and out of CHECK_OUTPUT_EXAMPLE: Settled's extractor drops
+            # published samples over ~1.45 KB and the pre-extension
+            # example already sits at 1,432 B, so the sample cannot
+            # grow without degrading it. The fields are documented
+            # here as properties so consumers know the full shape.
             "required": ["cdp_bazaar", "payai"],
             "properties": {
                 "cdp_bazaar": _PRESENCE,
                 "payai": _PRESENCE,
+                "settled": _PRESENCE,
+                "x402scan": _PRESENCE,
             },
         },
         "diff": {
@@ -384,7 +393,8 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
             "Trust checks for x402 endpoints: send any paid resource URL, "
             "get a TRUSTED / CAUTION / AVOID verdict with a 0-100 score, "
             "an itemized deduction list, catalog presence in the CDP "
-            "Bazaar and PayAI indexes, and a diff against the last check. "
+            "Bazaar, PayAI, Settled and x402scan indexes, and a diff "
+            "against the last check. "
             f"No API key, no signup, {settings.price_usdc} USDC per check. "
             "Use this when an agent, monitor, or inspector needs to "
             "verify an x402 route before paying it or relying on it."
@@ -612,8 +622,9 @@ paying it, parses its 402 challenge, and never sends it money. Returns:
 - `terms` — price, network, asset, payTo from the live challenge
 - `schema_quality` — is the Bazaar discovery schema real and typed, or
   hollow ({{"type", "example"}} only)? Scored 0-100 with named deductions
-- `catalog` — is the resource listed in the CDP Bazaar / PayAI index?
-  (`unknown` means the lookup failed — never a fabricated "not listed")
+- `catalog` — is the resource listed in the CDP Bazaar / PayAI / Settled /
+  x402scan indexes? (Settled and x402scan presence is reported, not scored;
+  `unknown` means the lookup failed — never a fabricated "not listed")
 - `diff` — what changed since the previous check of the same URL (price,
   payTo, schema score, listing presence, liveness); schema-score
   stability and contract stability are reported as separate axes — an

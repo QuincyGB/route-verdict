@@ -1,10 +1,11 @@
 """Offline end-to-end tests for the check pipeline.
 
-A MockTransport plays all three hosts (the target, the CDP merchant
-lookup, the PayAI listing-status), so the whole pipeline — probe, parse,
-schema score, catalog presence, verdict, persistence, diff — runs with
-zero network. Two sequential checks against a mutable challenge pin the
-diff behaviour the service sells.
+A MockTransport plays all five hosts (the target, the CDP merchant
+lookup, the PayAI listing-status, the Settled peek, the x402scan
+recipient page), so the whole pipeline — probe, parse, schema score,
+catalog presence, verdict, persistence, diff — runs with zero network.
+Two sequential checks against a mutable challenge pin the diff
+behaviour the service sells.
 """
 
 import asyncio
@@ -56,8 +57,13 @@ def challenge(amount="20000", pay_to=PAY_TO, output=None):
     }
 
 
-def make_client(target, *, cdp_resources=(), payai_status=404):
-    """target: a challenge dict, an httpx.Response, or a callable."""
+def make_client(target, *, cdp_resources=(), payai_status=404, settled="live", x402scan=True):
+    """target: a challenge dict, an httpx.Response, or a callable.
+
+    settled: "live" (default), "not_indexed", or "stale" — the Settled
+    peek answer. x402scan: whether the recipient page payload carries
+    the target resource (default True).
+    """
 
     def handler(request: httpx.Request) -> httpx.Response:
         host = request.url.host
@@ -71,6 +77,27 @@ def make_client(target, *, cdp_resources=(), payai_status=404):
             )
         if host == "facilitator.payai.network":
             return httpx.Response(payai_status, json={"status": "listed"} if payai_status == 200 else {"error": "no row"})
+        if host == "settled.tools":
+            if settled == "not_indexed":
+                return httpx.Response(200, json={"error": "not_indexed"})
+            if settled == "stale":
+                return httpx.Response(200, json={"url": TARGET_URL, "status": "degraded"})
+            return httpx.Response(
+                200,
+                json={
+                    "url": TARGET_URL,
+                    "status": "live",
+                    "quality": 79,
+                    "last_probe_at": "2026-10-21T19:58:00Z",
+                },
+            )
+        if host == "www.x402scan.com":
+            entries = (
+                '\\"resource\\":\\"%s\\",\\"method\\":\\"POST\\"' % TARGET_URL
+                if x402scan
+                else '\\"resource\\":\\"https://other.example.com/v1/x\\",\\"method\\":\\"POST\\"'
+            )
+            return httpx.Response(200, text=f"<html><body>{entries}</body></html>")
         if isinstance(target, httpx.Response):
             return target
         if callable(target):
@@ -107,6 +134,9 @@ def test_healthy_listed_target_is_trusted(tmp_path):
     assert result["catalog"]["cdp_bazaar"]["unique_payers_30d"] == 42
     assert result["catalog"]["cdp_bazaar"]["total_calls_30d"] == 130
     assert result["catalog"]["payai"]["status"] == "listed"
+    assert result["catalog"]["settled"]["status"] == "listed"
+    assert "quality 79" in result["catalog"]["settled"]["detail"]
+    assert result["catalog"]["x402scan"]["status"] == "listed"
     assert result["diff"]["prior_check"] is False
     assert result["diff"]["summary"] == "no prior check on record"
     assert store.count(TARGET_URL) == 1
@@ -126,6 +156,32 @@ def test_hollow_unlisted_target_is_caution_with_itemized_reasons(tmp_path):
     assert "not listed in CDP Bazaar" in names
     assert "not listed in PayAI index" in names
     assert result["schema_quality"]["hollow"] is True
+
+
+def test_settled_and_x402scan_absence_is_reported_not_scored(tmp_path):
+    """The 2026-12-18 extension widens the catalog block only: absence
+    from Settled/x402scan is reported as not_listed but takes no points
+    off the published scoring contract (CDP/PayAI absence still does)."""
+    store = CheckStore(str(tmp_path / "checks.db"))
+    cdp_row = {
+        "resource": TARGET_URL,
+        "l30DaysUniquePayers": 42,
+        "l30DaysTotalCalls": 130,
+        "lastCalledAt": "2026-10-20T00:00:00Z",
+    }
+    client = make_client(
+        challenge(),
+        cdp_resources=[cdp_row],
+        payai_status=200,
+        settled="not_indexed",
+        x402scan=False,
+    )
+    result = run(TARGET_URL, store, client)
+    jsonschema.validate(instance=result, schema=CHECK_OUTPUT_SCHEMA)
+    assert result["catalog"]["settled"]["status"] == "not_listed"
+    assert result["catalog"]["x402scan"]["status"] == "not_listed"
+    assert result["score"] == 100.0
+    assert result["reasons"] == []
 
 
 def test_price_change_shows_in_diff_and_deducts(tmp_path):

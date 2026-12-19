@@ -5,7 +5,8 @@ For a resource_url the checker:
      not a 402) and records status, latency, and the raw challenge;
   2. parses the 402 challenge (parsers.py);
   3. scores the Bazaar discovery schema quality (schema_quality.py);
-  4. looks the resource up in the CDP Bazaar and PayAI indexes (catalog.py);
+  4. looks the resource up in the CDP Bazaar, PayAI, Settled and
+     x402scan indexes (catalog.py);
   5. computes a trust score with ITEMIZED deductions and a diff against the
      previous stored check of the same URL (store.py);
   6. emits TRUSTED / CAUTION / AVOID with a 0-100 trust score.
@@ -24,7 +25,12 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
-from .catalog import cdp_bazaar_presence, payai_presence
+from .catalog import (
+    cdp_bazaar_presence,
+    payai_presence,
+    settled_presence,
+    x402scan_presence,
+)
 from .parsers import format_price, parse_challenge
 from .schema_quality import evaluate_schema_quality, schema_contract
 from .store import CheckStore
@@ -174,6 +180,12 @@ def _comparables(result: dict) -> dict[str, str]:
         ),
         "cdp_listing": catalog["cdp_bazaar"]["status"],
         "payai_listing": catalog["payai"]["status"],
+        # Checks stored before the 2026-12-18 extension have no
+        # settled/x402scan entries; read them as "unknown" so a first
+        # post-extension diff reports the new fields honestly instead
+        # of crashing on the old record shape.
+        "settled_listing": (catalog.get("settled") or {}).get("status") or "unknown",
+        "x402scan_listing": (catalog.get("x402scan") or {}).get("status") or "unknown",
     }
 
 
@@ -255,6 +267,8 @@ _COMPARABLE_FIELD_CHANGES = {
     "schema_score": ("schema", "medium"),
     "cdp_listing": ("listing", "low"),
     "payai_listing": ("listing", "low"),
+    "settled_listing": ("listing", "low"),
+    "x402scan_listing": ("listing", "low"),
 }
 
 
@@ -563,6 +577,8 @@ async def run_check(
 
     cdp = await cdp_bazaar_presence(http, terms["pay_to"], resource_url)
     payai = await payai_presence(http, resource_url)
+    settled = await settled_presence(http, resource_url)
+    x402scan = await x402scan_presence(http, terms["pay_to"], resource_url)
 
     reasons: list[dict] = []
     score = 100
@@ -627,6 +643,15 @@ async def run_check(
             )
         elif payai["status"] == "unknown":
             reasons.append(_reason("PayAI presence unknown", 0, payai["detail"]))
+        # Settled/x402scan presence is reported in the catalog block but
+        # deliberately NOT scored: this extension (2026-12-18) widens the
+        # reported presence picture without changing the published
+        # scoring contract existing buyers grade against. An "unknown"
+        # still surfaces as a zero-point reason, like the scored sources.
+        if settled["status"] == "unknown":
+            reasons.append(_reason("Settled presence unknown", 0, settled["detail"]))
+        if x402scan["status"] == "unknown":
+            reasons.append(_reason("x402scan presence unknown", 0, x402scan["detail"]))
         if probe["latency_ms"] is not None and probe["latency_ms"] > 5000:
             deduct("slow response", 5, f"Probe took {probe['latency_ms']} ms — buyers time out.")
 
@@ -646,7 +671,12 @@ async def run_check(
         },
         "terms": terms,
         "schema_quality": schema_quality,
-        "catalog": {"cdp_bazaar": cdp, "payai": payai},
+        "catalog": {
+            "cdp_bazaar": cdp,
+            "payai": payai,
+            "settled": settled,
+            "x402scan": x402scan,
+        },
         "diff": {},
     }
 

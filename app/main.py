@@ -93,8 +93,9 @@ CHECK_DESCRIPTION = (
     "Send any x402 resource URL, get a trust verdict on the endpoint "
     "itself. Returns TRUSTED / CAUTION / AVOID with a 0-100 score from an "
     "observation-only live probe (never pays the target): payment terms, "
-    "Bazaar discovery-schema quality, CDP Bazaar and PayAI catalog "
-    "presence, plus a diff against the previous check. Use this when an "
+    "Bazaar discovery-schema quality, CDP Bazaar, PayAI, Settled and "
+    "x402scan catalog presence, plus a diff against the previous check. "
+    "Use this when an "
     "agent is about to pay an unfamiliar x402 endpoint and needs to know "
     "it is alive, honestly described, and unchanged first. Handler errors unsettled."
 )
@@ -667,8 +668,9 @@ keys: <em>payment is the authentication.</em></p>
       schema types real fields or is hollow (<code>{"type", "example"}</code>
       only — a hollow shape with no typed schema)</li>
   <li><strong>catalog presence</strong> — listed in the CDP Bazaar? In the
-      PayAI index? (a failed lookup reports <code>unknown</code>, never a
-      fabricated "not listed")</li>
+      PayAI, Settled or x402scan indexes? (Settled/x402scan presence is
+      reported, not scored; a failed lookup reports <code>unknown</code>,
+      never a fabricated "not listed")</li>
   <li><strong>diff</strong> — what changed since the previous check of the
       same URL: price, payTo, schema score, listing presence, liveness</li>
 </ul>
